@@ -1,0 +1,99 @@
+nodeLinker: 'hoisted'
+autoInstallPeers: true # default: true
+strictPeerDependencies: false # default: false
+packageExtensions:
+  eslint-plugin-react-native-a11y:
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+  eslint-plugin-simple-import-sort:
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+trustPolicy: 'no-downgrade' # default: off
+trustPolicyIgnoreAfter: 10080 # 7 days, default: undefined
+pmOnFail: download # run the pnpm version pinned in devEngines; package.json keeps onFail: warn because npm/npx read it too
+overrides:
+  '@react-native/babel-preset': '0.89.1'
+  '@react-native/normalize-colors': '0.89.1'
+  '@react-native/metro-config': '0.89.1'
+  '@expo/image-utils': '0.13.0'
+  'expo-modules-core': '59.0.6'
+  '@types/estree': '1.0.6'
+  'react-native-reanimated': '4.8.1'
+  'react-native-worklets': '0.14.1'
+  'psl': '1.9.0'
+  '@types/psl': '1.1.1'
+  'react-native-screens': '4.31.0'
+allowBuilds:
+  '@sentry/cli': true
+  '@swc/core': false
+  'core-js': false
+  'core-js-pure': false
+  'dtrace-provider': false
+  'esbuild': false
+  '@parcel/watcher': false
+  'protobufjs': false
+  'unrs-resolver': true
+patchedDependencies:
+  '@expo/cli@59.0.6': patches/@expo__cli@59.0.6.patch
+  '@formatjs/bigdecimal@0.2.5': patches/@formatjs__bigdecimal@0.2.5.patch
+  '@react-native/gradle-plugin@0.89.1': patches/@react-native__gradle-plugin@0.89.1.patch
+  '@react-native/normalize-colors@0.89.1': patches/@react-native__normalize-colors@0.89.1.patch
+  '@sentry/expo-upload-sourcemaps@8.39.0': patches/@sentry__expo-upload-sourcemaps@8.39.0.patch
+  expo-location@59.0.4: patches/expo-location@59.0.4.patch
+  expo-sharing@59.0.4: patches/expo-sharing@59.0.4.patch
+  expo-updates@59.0.3: patches/expo-updates@59.0.3.patch
+  expo@59.0.7: patches/expo@59.0.7.patch
+  'metro-runtime@0.88.2': patches/metro-runtime@0.88.2.patch
+  'metro@0.88.2': patches/metro@0.88.2.patch
+  react-native-nano-icons@1.1.0: patches/react-native-nano-icons@1.1.0.patch
+  react-native-pager-view@9.0.11: patches/react-native-pager-view@9.0.11.patch
+  react-native-screens@4.31.0: patches/react-native-screens@4.31.0.patch
+  'react-native-svg@15.16.2': patches/react-native-svg@15.16.2.patch
+  react-native@0.89.1: patches/react-native@0.89.1.patch
+minimumReleaseAgeExclude:
+  - '@atproto/*'
+  - '@atproto-labs/*'
+  - '@bsky.app/*'
+  - '@bsky/*'
+  - react-native-nano-icons@1.1.0
+  - '@expo/env@2.5.4'
+  - '@expo/fingerprint@0.21.9 || 0.23.1'
+  - '@oxlint-tsgolint/darwin-arm64@7.1.2000'
+  - '@oxlint-tsgolint/darwin-x64@7.1.2000'
+  - '@oxlint-tsgolint/linux-arm64@7.1.2000'
+  - '@oxlint-tsgolint/linux-x64@7.1.2000'
+  - '@oxlint-tsgolint/win32-arm64@7.1.2000'
+  - '@oxlint-tsgolint/win32-x64@7.1.2000'
+  - '@typescript/typescript-aix-ppc64@7.1.2'
+  - '@typescript/typescript-android-arm64@7.1.2'
+  - '@typescript/typescript-darwin-arm64@7.1.2'
+  - '@typescript/typescript-darwin-x64@7.1.2'
+  - '@typescript/typescript-freebsd-arm64@7.1.2'
+  - '@typescript/typescript-freebsd-x64@7.1.2'
+  - '@typescript/typescript-linux-arm64@7.1.2'
+  - '@typescript/typescript-linux-arm@7.1.2'
+  - '@typescript/typescript-linux-loong64@7.1.2'
+  - '@typescript/typescript-linux-mips64el@7.1.2'
+  - '@typescript/typescript-linux-ppc64@7.1.2'
+  - '@typescript/typescript-linux-riscv64@7.1.2'
+  - '@typescript/typescript-linux-s390x@7.1.2'
+  - '@typescript/typescript-linux-x64@7.1.2'
+  - '@typescript/typescript-netbsd-arm64@7.1.2'
+  - '@typescript/typescript-netbsd-x64@7.1.2'
+  - '@typescript/typescript-openbsd-arm64@7.1.2'
+  - '@typescript/typescript-openbsd-x64@7.1.2'
+  - '@typescript/typescript-sunos-x64@7.1.2'
+  - '@typescript/typescript-win32-arm64@7.1.2'
+  - '@typescript/typescript-win32-x64@7.1.2'
+  - oxlint-tsgolint@7.1.2000
+  - typescript@7.1.2
+  - babel-preset-expo@59.0.6
+  - expo-widgets@59.0.6
+  - '@expo/ui@59.0.6'
+  - expo-dev-client@59.0.4
+  - expo-modules-autolinking@59.0.7
+  - expo@59.0.7
+  - expo-updates@59.0.3
+  - expo-dev-launcher@59.0.4

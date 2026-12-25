@@ -1,0 +1,68 @@
+name: Build Bluesky for Redmi Note 14 5G (HyperOS 3)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-beryl-hyperos3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate native Android project
+        run: EXPO_NO_GIT_STATUS=1 npx expo prebuild --platform android --clean
+
+      - name: Inject HyperOS 3, Dimensity 7025-Ultra & R8 optimizations
+        run: |
+          echo "reactNativeArchitectures=arm64-v8a" >> android/gradle.properties
+          echo "hermesEnabled=true" >> android/gradle.properties
+          echo "expo.useLegacyPackaging=false" >> android/gradle.properties
+          echo "android.enableMinifyInReleaseBuilds=true" >> android/gradle.properties
+          echo "android.enableShrinkResourcesInReleaseBuilds=true" >> android/gradle.properties
+          echo "android.enableR8.fullMode=true" >> android/gradle.properties
+          echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m" >> android/gradle.properties
+          sed -i '/android {/a \    packagingOptions { jniLibs { useLegacyPackaging = false } }' android/app/build.gradle
+
+      - name: Build Release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Align (16KB Page Size) & Sign APK for HyperOS 3
+        run: |
+          keytool -genkey -v -keystore release.keystore -alias beryl -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Beryl, OU=Android, O=HyperOS3, L=Local, S=State, C=IN"
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          INPUT_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          [ ! -f "$INPUT_APK" ] && INPUT_APK="android/app/build/outputs/apk/release/app-release.apk"
+          $BUILD_TOOLS/zipalign -v -P 16 4 "$INPUT_APK" app-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release.keystore --ks-pass pass:android --key-pass pass:android --v2-signing-enabled true --v3-signing-enabled true --out bluesky-beryl-hyperos3-signed.apk app-aligned.apk
+
+      - name: Upload Signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bluesky-beryl-hyperos3
+          path: bluesky-beryl-hyperos3-signed.apk
