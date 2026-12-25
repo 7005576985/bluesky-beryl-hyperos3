@@ -36,6 +36,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Prepare build configuration
+        run: |
+          cp .env.example .env
+          sed -i 's/^EXPO_PUBLIC_ENV=.*/EXPO_PUBLIC_ENV=production/' .env
+          cp google-services.json.example google-services.json
+
       - name: Generate native Android project
         run: EXPO_NO_GIT_STATUS=1 npx expo prebuild --platform android --clean
 
