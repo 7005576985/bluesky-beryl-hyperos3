@@ -59,7 +59,7 @@ jobs:
 
       - name: Build Debug and Release APKs
         working-directory: android
-        run: ./gradlew assembleDebug assembleRelease --no-daemon
+        run: ./gradlew assembleDebug assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
 
       - name: Prepare Debug APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk bluesky-beryl-hyperos3-debug.apk
