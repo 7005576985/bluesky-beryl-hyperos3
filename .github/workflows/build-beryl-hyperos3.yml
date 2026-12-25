@@ -30,15 +30,24 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;37.0.0
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Prepare build configuration
+        run: |
+          cp .env.example .env
+          sed -i 's/^EXPO_PUBLIC_ENV=.*/EXPO_PUBLIC_ENV=production/' .env
+          cp google-services.json.example google-services.json
 
       - name: Generate native Android project
         run: EXPO_NO_GIT_STATUS=1 npx expo prebuild --platform android --clean
 
       - name: Inject HyperOS 3, Dimensity 7025-Ultra & R8 optimizations
         run: |
+          printf '\n' >> android/gradle.properties
           echo "reactNativeArchitectures=arm64-v8a" >> android/gradle.properties
           echo "hermesEnabled=true" >> android/gradle.properties
           echo "expo.useLegacyPackaging=false" >> android/gradle.properties
@@ -48,9 +57,12 @@ jobs:
           echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m" >> android/gradle.properties
           sed -i '/android {/a \    packagingOptions { jniLibs { useLegacyPackaging = false } }' android/app/build.gradle
 
-      - name: Build Release APK
+      - name: Build Debug and Release APKs
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleDebug assembleRelease --no-daemon
+
+      - name: Prepare Debug APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk bluesky-beryl-hyperos3-debug.apk
 
       - name: Align (16KB Page Size) & Sign APK for HyperOS 3
         run: |
@@ -59,10 +71,12 @@ jobs:
           INPUT_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
           [ ! -f "$INPUT_APK" ] && INPUT_APK="android/app/build/outputs/apk/release/app-release.apk"
           $BUILD_TOOLS/zipalign -v -P 16 4 "$INPUT_APK" app-aligned.apk
-          $BUILD_TOOLS/apksigner sign --ks release.keystore --ks-pass pass:android --key-pass pass:android --v2-signing-enabled true --v3-signing-enabled true --out bluesky-beryl-hyperos3-signed.apk app-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release.keystore --ks-pass pass:android --key-pass pass:android --v2-signing-enabled true --v3-signing-enabled true --out bluesky-beryl-hyperos3-stable.apk app-aligned.apk
 
-      - name: Upload Signed APK
+      - name: Upload Stable and Debug APKs
         uses: actions/upload-artifact@v4
         with:
-          name: bluesky-beryl-hyperos3
-          path: bluesky-beryl-hyperos3-signed.apk
+          name: bluesky-beryl-hyperos3-apks
+          path: |
+            bluesky-beryl-hyperos3-stable.apk
+            bluesky-beryl-hyperos3-debug.apk
