@@ -47,6 +47,7 @@ jobs:
 
       - name: Inject HyperOS 3, Dimensity 7025-Ultra & R8 optimizations
         run: |
+          printf '\n' >> android/gradle.properties
           echo "reactNativeArchitectures=arm64-v8a" >> android/gradle.properties
           echo "hermesEnabled=true" >> android/gradle.properties
           echo "expo.useLegacyPackaging=false" >> android/gradle.properties
