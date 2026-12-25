@@ -6,7 +6,7 @@ on:
 jobs:
   build-beryl-hyperos3:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout code
@@ -35,6 +35,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Compile translations
+        uses: $/.github/actions/compile-i18n
 
       - name: Prepare build configuration
         run: |
